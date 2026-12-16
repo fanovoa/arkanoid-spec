@@ -59,14 +59,36 @@ canvas.addEventListener('mousemove', (e) => {
   clampPaddle();
 });
 
-window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+const LAUNCH_ANGLE = Math.PI / 6; // 30° desde la vertical
+
+function launch() {
+  if (state.mode !== 'ready') return;
+  const side = Math.random() < 0.5 ? -1 : 1;
+  state.ball.vx = side * BALL.speed * Math.sin(LAUNCH_ANGLE);
+  state.ball.vy = -BALL.speed * Math.cos(LAUNCH_ANGLE);
+  state.mode = 'playing';
+}
+
+canvas.addEventListener('click', launch);
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if (e.code === 'Space') { e.preventDefault(); launch(); }
+});
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
 function update(dt) {
   const dir = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
   state.paddleX += dir * PADDLE.speed * dt;
   clampPaddle();
-  if (state.mode === 'ready') stickBall();
+  if (state.mode === 'ready') { stickBall(); return; }
+  if (state.mode !== 'playing') return;
+
+  const b = state.ball;
+  b.x += b.vx * dt;
+  b.y += b.vy * dt;
+  if (b.x < 0) { b.x = 0; b.vx = Math.abs(b.vx); }
+  else if (b.x > W - BALL.size) { b.x = W - BALL.size; b.vx = -Math.abs(b.vx); }
+  if (b.y < 0) { b.y = 0; b.vy = Math.abs(b.vy); }
 }
 
 let last = 0;
