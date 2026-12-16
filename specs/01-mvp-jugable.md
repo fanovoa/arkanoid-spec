@@ -1,6 +1,6 @@
 # SPEC 01 — MVP jugable de Arkanoid
 
-> **Status:** Draft
+> **Status:** Aprobado
 > **Depends on:** ninguna (reutiliza `assets/spritesheet.js` ya existente)
 > **Date:** 2026-12-03
 > **Objective:** Un Arkanoid jugable en un único nivel (10×6 bloques, 3 vidas, overlay de victoria o game over) sobre un canvas de 800×600, controlado con ratón y teclado.
