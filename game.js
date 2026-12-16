@@ -48,6 +48,18 @@ function draw() {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillText('Vidas: ' + state.lives, 10, 10);
+
+  if (state.mode === 'won' || state.mode === 'lost') {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '48px sans-serif';
+    ctx.fillText(state.mode === 'won' ? '¡Victoria!' : 'Game over', W / 2, H / 2 - 20);
+    ctx.font = '20px sans-serif';
+    ctx.fillText('Clic o Espacio para reiniciar', W / 2, H / 2 + 30);
+  }
 }
 
 const canvas = ctx.canvas;
@@ -66,7 +78,16 @@ canvas.addEventListener('mousemove', (e) => {
 
 const LAUNCH_ANGLE = Math.PI / 6; // 30° desde la vertical
 
+function restart() {
+  state.lives = 3;
+  initBlocks();
+  state.mode = 'ready';
+  stickBall();
+}
+
+// Clic o Espacio: lanza la pelota, o reinicia si hay un overlay.
 function launch() {
+  if (state.mode === 'won' || state.mode === 'lost') { restart(); return; }
   if (state.mode !== 'ready') return;
   const side = Math.random() < 0.5 ? -1 : 1;
   state.ball.vx = side * BALL.speed * Math.sin(LAUNCH_ANGLE);
@@ -77,7 +98,7 @@ function launch() {
 canvas.addEventListener('click', launch);
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
-  if (e.code === 'Space') { e.preventDefault(); launch(); }
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) launch(); }
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
@@ -114,6 +135,7 @@ function update(dt) {
       b.vy = -b.vy;
       b.y += b.y + BALL.size / 2 < k.y + BLOCK.h / 2 ? -oy : oy;
     }
+    if (!state.blocks.some((x) => x.alive)) state.mode = 'won';
     break;
   }
 
