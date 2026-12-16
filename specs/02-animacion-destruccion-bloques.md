@@ -52,19 +52,19 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] Al abrir `index.html` desde un servidor estático no hay errores en la consola.
-- [ ] Un bloque golpeado muestra 4 frames de explosión, en orden, antes de desaparecer.
-- [ ] La animación completa dura 150 ms (± un frame de pantalla).
-- [ ] Cada color de bloque usa los frames de su propio color, tomados de `EXPLOSION_FRAMES[color]` y dibujados con `drawFrame`.
-- [ ] `game.js` no dibuja ningún efecto de explosión por código (ni partículas ni formas): solo frames del spritesheet.
-- [ ] La explosión se dibuja con la misma posición y tamaño (76×24) que el bloque.
-- [ ] La pelota no colisiona con un bloque en explosión, y por golpe se rompe un solo bloque.
-- [ ] Si se rompen varios bloques en menos de 150 ms, sus animaciones se reproducen a la vez, cada una desde su propio frame 0 y con su propia duración de 150 ms.
-- [ ] No existe ningún límite ni cola de animaciones: romper un bloque nunca interrumpe, reinicia ni retrasa la explosión de otro.
-- [ ] Al romper el último bloque el overlay de victoria aparece de inmediato y la explosión termina bajo el overlay.
-- [ ] Si se pierde una vida durante una explosión, la animación termina con normalidad.
-- [ ] Reiniciar con clic o Espacio durante una explosión la descarta: reaparecen 60 bloques intactos y no queda ningún frame de explosión en pantalla.
-- [ ] No se reproduce ningún sonido y no hay puntuación.
+- [x] Al abrir `index.html` desde un servidor estático no hay errores en la consola.
+- [x] Un bloque golpeado muestra 4 frames de explosión, en orden, antes de desaparecer.
+- [x] La animación completa dura 150 ms (± un frame de pantalla).
+- [x] Cada color de bloque usa los frames de su propio color, tomados de `EXPLOSION_FRAMES[color]` y dibujados con `drxwFrame`.
+- [x] `game.js` no dibuja ningún efecto de explosión por código (ni partículas ni formas): solo frames del spritesheet.
+- [x] La explosión se dibuja con la misma posición y tamaño (76×24) que el bloque.
+- [x] La pelota no colisiona con un bloque en explosión, y por golpe se rompe un solo bloque.
+- [x] Si se rompen varios bloques en menos de 150 ms, sus animaciones se reproducen a la vez, cada una desde su propio frame 0 y con su propia duración de 150 ms.
+- [x] No existe ningún límite ni cola de animaciones: romper un bloque nunca interrumpe, reinicia ni retrasa la explosión de otro.
+- [x] Al romper el último bloque el overlay de victoria aparece de inmediato y la explosión termina bajo el overlay.
+- [x] Si se pierde una vida durante una explosión, la animación termina con normalidad.
+- [x] Reiniciar con clic o Espacio durante una explosión la descarta: reaparecen 60 bloques intactos y no queda ningún frame de explosión en pantalla.
+- [x] No se reproduce ningún sonido y no hay puntuación.
 
 ## Decisiones
 
