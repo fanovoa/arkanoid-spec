@@ -13,7 +13,7 @@ const state = {
   lives: 3,
   paddleX: 0,           // borde izquierdo de la pala
   ball: { x: 0, y: 0, vx: 0, vy: 0 },
-  blocks: [],           // { x, y, color, alive }
+  blocks: [],           // { x, y, color, alive, explode }
 };
 
 const ctx = document.getElementById('game').getContext('2d');
@@ -27,6 +27,7 @@ function initBlocks() {
         y: BLOCK.top + r * BLOCK.cellH + (BLOCK.cellH - BLOCK.h) / 2,
         color: COLORS[r],
         alive: true,
+        explode: null,
       });
     }
   }
@@ -126,6 +127,7 @@ function update(dt) {
   for (const k of state.blocks) {
     if (!k.alive || !overlaps(b.x, b.y, BALL.size, BALL.size, k.x, k.y, BLOCK.w, BLOCK.h)) continue;
     k.alive = false;
+    k.explode = 0;
     const ox = Math.min(b.x + BALL.size - k.x, k.x + BLOCK.w - b.x);
     const oy = Math.min(b.y + BALL.size - k.y, k.y + BLOCK.h - b.y);
     if (ox < oy) {
