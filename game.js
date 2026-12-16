@@ -15,9 +15,37 @@ const state = {
 
 const ctx = document.getElementById('game').getContext('2d');
 
+function initBlocks() {
+  state.blocks = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      state.blocks.push({
+        x: c * BLOCK.cellW + (BLOCK.cellW - BLOCK.w) / 2,
+        y: BLOCK.top + r * BLOCK.cellH + (BLOCK.cellH - BLOCK.h) / 2,
+        color: COLORS[r],
+        alive: true,
+      });
+    }
+  }
+}
+
+// En 'ready' la pelota va centrada sobre la pala.
+function stickBall() {
+  state.ball.x = state.paddleX + (PADDLE.w - BALL.size) / 2;
+  state.ball.y = PADDLE.y - BALL.size;
+}
+
 function draw() {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, W, H);
+  for (const b of state.blocks) {
+    if (b.alive) drawSprite(ctx, 'block_' + b.color, b.x, b.y, BLOCK.w, BLOCK.h);
+  }
+  drawSprite(ctx, 'paddle', state.paddleX, PADDLE.y, PADDLE.w, PADDLE.h);
+  drawSprite(ctx, 'ball', state.ball.x, state.ball.y, BALL.size, BALL.size);
 }
 
+initBlocks();
+state.paddleX = (W - PADDLE.w) / 2;
+stickBall();
 loadSpritesheet(draw);
