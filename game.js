@@ -109,6 +109,11 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
 function update(dt) {
+  for (const k of state.blocks) {
+    if (k.explode === null) continue;
+    k.explode += dt * 1000;
+    if (k.explode >= EXPLOSION_DURATION) k.explode = null;
+  }
   const dir = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
   state.paddleX += dir * PADDLE.speed * dt;
   clampPaddle();
