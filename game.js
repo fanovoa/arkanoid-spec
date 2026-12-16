@@ -89,6 +89,32 @@ function update(dt) {
   if (b.x < 0) { b.x = 0; b.vx = Math.abs(b.vx); }
   else if (b.x > W - BALL.size) { b.x = W - BALL.size; b.vx = -Math.abs(b.vx); }
   if (b.y < 0) { b.y = 0; b.vy = Math.abs(b.vy); }
+
+  // Pala: rebote especular solo si la pelota baja.
+  if (b.vy > 0 && overlaps(b.x, b.y, BALL.size, BALL.size, state.paddleX, PADDLE.y, PADDLE.w, PADDLE.h)) {
+    b.y = PADDLE.y - BALL.size;
+    b.vy = -Math.abs(b.vy);
+  }
+
+  // Bloques: se rompe uno por golpe; se invierte el eje de menor penetración.
+  for (const k of state.blocks) {
+    if (!k.alive || !overlaps(b.x, b.y, BALL.size, BALL.size, k.x, k.y, BLOCK.w, BLOCK.h)) continue;
+    k.alive = false;
+    const ox = Math.min(b.x + BALL.size - k.x, k.x + BLOCK.w - b.x);
+    const oy = Math.min(b.y + BALL.size - k.y, k.y + BLOCK.h - b.y);
+    if (ox < oy) {
+      b.vx = -b.vx;
+      b.x += b.x + BALL.size / 2 < k.x + BLOCK.w / 2 ? -ox : ox;
+    } else {
+      b.vy = -b.vy;
+      b.y += b.y + BALL.size / 2 < k.y + BLOCK.h / 2 ? -oy : oy;
+    }
+    break;
+  }
+}
+
+function overlaps(ax, ay, aw, ah, bx, by, bw, bh) {
+  return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
 }
 
 let last = 0;
