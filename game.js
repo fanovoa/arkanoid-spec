@@ -42,7 +42,12 @@ function draw() {
     if (b.alive) drawSprite(ctx, 'block_' + b.color, b.x, b.y, BLOCK.w, BLOCK.h);
   }
   drawSprite(ctx, 'paddle', state.paddleX, PADDLE.y, PADDLE.w, PADDLE.h);
-  drawSprite(ctx, 'ball', state.ball.x, state.ball.y, BALL.size, BALL.size);
+  if (state.mode !== 'lost') drawSprite(ctx, 'ball', state.ball.x, state.ball.y, BALL.size, BALL.size);
+  ctx.fillStyle = '#fff';
+  ctx.font = '20px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText('Vidas: ' + state.lives, 10, 10);
 }
 
 const canvas = ctx.canvas;
@@ -110,6 +115,13 @@ function update(dt) {
       b.y += b.y + BALL.size / 2 < k.y + BLOCK.h / 2 ? -oy : oy;
     }
     break;
+  }
+
+  // Pérdida de pelota: sale por abajo.
+  if (b.y > H) {
+    state.lives--;
+    if (state.lives > 0) { state.mode = 'ready'; stickBall(); }
+    else state.mode = 'lost';
   }
 }
 
