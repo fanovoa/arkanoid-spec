@@ -45,6 +45,11 @@ function draw() {
   for (const b of state.blocks) {
     if (b.alive) drawSprite(ctx, 'block_' + b.color, b.x, b.y, BLOCK.w, BLOCK.h);
   }
+  for (const b of state.blocks) {
+    if (b.alive || b.explode === null) continue;
+    const f = Math.min(3, Math.floor(b.explode / (EXPLOSION_DURATION / 4)));
+    drawFrame(ctx, EXPLOSION_FRAMES[b.color][f], b.x, b.y, BLOCK.w, BLOCK.h);
+  }
   drawSprite(ctx, 'paddle', state.paddleX, PADDLE.y, PADDLE.w, PADDLE.h);
   if (state.mode !== 'lost') drawSprite(ctx, 'ball', state.ball.x, state.ball.y, BALL.size, BALL.size);
   ctx.fillStyle = '#fff';
