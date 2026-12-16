@@ -57,7 +57,7 @@ Convenciones:
 
 ## Plan de implementación
 
-1. Crear `index.html` con el canvas de 800×600, estilos mínimos y los scripts `assets/spritesheet.js` y `game.js`. Crear `game.js` que, al cargar el spritesheet, dibuje el fondo. Prueba: abrir con servidor estático y ver el canvas sin errores en consola.
+1. Crear `index.html` con el canvas de 800×600, estilos mínimos `style.css` y los scripts `assets/spritesheet.js` y `game.js`. Crear `game.js` que, al cargar el spritesheet, dibuje el fondo. Prueba: abrir con servidor estático y ver el canvas sin errores en consola.
 2. Dibujar la cuadrícula de 6×10 bloques con sus colores, la pala y la pelota pegada a la pala (estado `ready`).
 3. Añadir el bucle `requestAnimationFrame` y el movimiento de la pala: ratón (la pala sigue a `mousemove`) y teclado (flechas y A/D), limitada a los bordes del canvas.
 4. Lanzar la pelota con clic o Espacio (ángulo inicial hacia arriba, dirección horizontal aleatoria) y rebotarla en paredes y techo.
