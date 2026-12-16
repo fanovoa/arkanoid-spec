@@ -5,6 +5,9 @@ const BLOCK = { w: 76, h: 24, cellW: 80, cellH: 28, top: 60 }; // celda de 80 px
 const PADDLE = { w: 128, h: 16, y: 560, speed: 600 };          // px/s
 const BALL = { size: 16, speed: 400 };                          // px/s
 
+// ponytail: fuente monoespaciada del sistema; para pixel-font real, añadir "Press Start 2P" vía @font-face
+const FONT = '"Courier New", Consolas, monospace';
+
 const state = {
   mode: 'ready',        // 'ready' | 'playing' | 'won' | 'lost'
   lives: 3,
@@ -44,10 +47,7 @@ function draw() {
   drawSprite(ctx, 'paddle', state.paddleX, PADDLE.y, PADDLE.w, PADDLE.h);
   if (state.mode !== 'lost') drawSprite(ctx, 'ball', state.ball.x, state.ball.y, BALL.size, BALL.size);
   ctx.fillStyle = '#fff';
-  ctx.font = '20px sans-serif';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-  ctx.fillText('Vidas: ' + state.lives, 10, 10);
+  for (let i = 0; i < state.lives; i++) drawSprite(ctx, 'ball', 10 + i * 22, 8, 20, 20);
 
   if (state.mode === 'won' || state.mode === 'lost') {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
@@ -55,9 +55,9 @@ function draw() {
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '48px sans-serif';
-    ctx.fillText(state.mode === 'won' ? '¡Victoria!' : 'Game over', W / 2, H / 2 - 20);
-    ctx.font = '20px sans-serif';
+    ctx.font = 'bold 48px ' + FONT;
+    ctx.fillText(state.mode === 'won' ? '¡VICTORIA!' : 'GAME OVER', W / 2, H / 2 - 20);
+    ctx.font = 'bold 20px ' + FONT;
     ctx.fillText('Clic o Espacio para reiniciar', W / 2, H / 2 + 30);
   }
 }
