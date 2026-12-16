@@ -67,20 +67,20 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] Al abrir `index.html` desde un servidor estático no hay errores en la consola.
-- [ ] El canvas mide exactamente 800×600 px.
-- [ ] Se ven 60 bloques (6 filas × 10 columnas), con un color distinto por fila en el orden rojo, amarillo, cian, magenta, hotpink, verde.
-- [ ] Mover el ratón sobre el canvas mueve la pala, y las flechas ← → (y A/D) también.
-- [ ] La pala nunca sale del canvas por ningún lado.
-- [ ] La pelota arranca pegada a la pala y la sigue hasta lanzarla con clic o Espacio.
-- [ ] La pelota rebota en paredes laterales, techo, pala y bloques con ángulo especular.
-- [ ] Un bloque golpeado desaparece al instante, sin animación, y solo se rompe un bloque por golpe.
-- [ ] Al caer la pelota por abajo se resta exactamente una vida y la pelota vuelve a la pala.
-- [ ] Las vidas restantes están visibles en el canvas en todo momento.
-- [ ] Al romper los 60 bloques aparece el overlay de victoria.
-- [ ] Al perder la tercera vida aparece el overlay de game over.
-- [ ] Con un overlay visible, clic o Espacio reinicia la partida con 3 vidas y 60 bloques.
-- [ ] No se reproduce ningún sonido, no hay animación de explosión y no hay puntuación.
+- [x] Al abrir `index.html` desde un servidor estático no hay errores en la consola.
+- [x] El canvas mide exactamente 800×600 px.
+- [x] Se ven 60 bloques (6 filas × 10 columnas), con un color distinto por fila en el orden rojo, amarillo, cian, magenta, hotpink, verde.
+- [x] Mover el ratón sobre el canvas mueve la pala, y las flechas ← → (y A/D) también.
+- [x] La pala nunca sale del canvas por ningún lado.
+- [x] La pelota arranca pegada a la pala y la sigue hasta lanzarla con clic o Espacio.
+- [x] La pelota rebota en paredes laterales, techo, pala y bloques con ángulo especular.
+- [x] Un bloque golpeado desaparece al instante, sin animación, y solo se rompe un bloque por golpe.
+- [x] Al caer la pelota por abajo se resta exactamente una vida y la pelota vuelve a la pala.
+- [x] Las vidas restantes están visibles en el canvas en todo momento.
+- [x] Al romper los 60 bloques aparece el overlay de victoria.
+- [x] Al perder la tercera vida aparece el overlay de game over.
+- [x] Con un overlay visible, clic o Espacio reinicia la partida con 3 vidas y 60 bloques.
+- [x] No se reproduce ningún sonido, no hay animación de explosión y no hay puntuación.
 
 ## Decisiones
 
