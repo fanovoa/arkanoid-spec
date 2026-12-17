@@ -2,7 +2,7 @@ const W = 800, H = 600;                    // canvas, origen arriba-izquierda
 const COLOR_OF = { r: 'red', y: 'yellow', c: 'cyan', m: 'magenta', h: 'hotpink', g: 'green' };
 const BLOCK = { w: 76, h: 24, cellW: 80, cellH: 28, top: 60 }; // celda de 80 px, bloque centrado
 const PADDLE = { w: 128, h: 16, y: 560, speed: 600 };          // px/s
-const BALL = { size: 16, speed: 400 };                          // px/s
+const BALL = { size: 16, speed: 400, speedStep: 25 };           // px/s; speed = nivel 1
 
 // ponytail: fuente monoespaciada del sistema; para pixel-font real, añadir "Press Start 2P" vía @font-face
 const FONT = '"Courier New", Consolas, monospace';
@@ -56,6 +56,10 @@ function draw() {
   if (state.mode !== 'lost') drawSprite(ctx, 'ball', state.ball.x, state.ball.y, BALL.size, BALL.size);
   ctx.fillStyle = '#fff';
   for (let i = 0; i < state.lives; i++) drawSprite(ctx, 'ball', 10 + i * 22, 8, 20, 20);
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 18px ' + FONT;
+  ctx.fillText('NIVEL ' + (state.level + 1) + '/' + LEVELS.length, W - 10, 18);
 
   if (state.mode === 'won' || state.mode === 'lost') {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
@@ -98,8 +102,9 @@ function launch() {
   if (state.mode === 'won' || state.mode === 'lost') { restart(); return; }
   if (state.mode !== 'ready') return;
   const side = Math.random() < 0.5 ? -1 : 1;
-  state.ball.vx = side * BALL.speed * Math.sin(LAUNCH_ANGLE);
-  state.ball.vy = -BALL.speed * Math.cos(LAUNCH_ANGLE);
+  const speed = BALL.speed + state.level * BALL.speedStep;
+  state.ball.vx = side * speed * Math.sin(LAUNCH_ANGLE);
+  state.ball.vy = -speed * Math.cos(LAUNCH_ANGLE);
   state.mode = 'playing';
 }
 
