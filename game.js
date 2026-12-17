@@ -95,6 +95,7 @@ function draw() {
   ctx.textBaseline = 'middle';
   ctx.font = 'bold 18px ' + FONT;
   ctx.fillText('NIVEL ' + (state.level + 1) + '/' + LEVELS.length, W - 10, 18);
+  if (state.muted) ctx.fillText('SILENCIADO', W - 10, 40);
 
   if (state.mode === 'won' || state.mode === 'lost' || state.mode === 'levelup') {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
@@ -159,6 +160,7 @@ canvas.addEventListener('click', launch);
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) launch(); }
+  if (e.code === 'KeyM' && !e.repeat) state.muted = !state.muted;
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
