@@ -10,11 +10,46 @@ const FONT = '"Courier New", Consolas, monospace';
 const state = {
   mode: 'ready',        // 'ready' | 'playing' | 'levelup' | 'won' | 'lost'
   level: 0,             // índice en LEVELS (0..4)
+  muted: false,         // se alterna con la tecla M; no se persiste
   lives: 3,
   paddleX: 0,          // borde izquierdo de la pala
   ball: { x: 0, y: 0, vx: 0, vy: 0 },
   blocks: [],           // { x, y, color, alive, explode }
 };
+
+// Web Audio: los mp3 se decodifican una vez y cada play() crea una fuente nueva
+// (sin latencia y con solape). Requiere servidor estático: con file:// fetch falla y
+// se usa un respaldo con elementos <audio> precargados (reparto circular para solapar).
+const audioCtx = new AudioContext();
+const SOUNDS = {};   // name -> AudioBuffer
+const POOLS = {};    // name -> { els: Audio[], i }
+for (const [name, file] of [['bounce', 'ball-bounce'], ['break', 'break-sound']]) {
+  const url = 'assets/sounds/' + file + '.mp3';
+  fetch(url)
+    .then((r) => r.arrayBuffer())
+    .then((buf) => audioCtx.decodeAudioData(buf))
+    .then((decoded) => { SOUNDS[name] = decoded; })
+    .catch((err) => {
+      console.warn('Web Audio no disponible para ' + name + ', uso <audio>:', err);
+      POOLS[name] = { els: Array.from({ length: 4 }, () => new Audio(url)), i: 0 };
+    });
+}
+
+function play(name) {
+  if (state.muted) return;
+  if (SOUNDS[name]) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const src = audioCtx.createBufferSource();
+    src.buffer = SOUNDS[name];
+    src.connect(audioCtx.destination);
+    src.start();
+  } else if (POOLS[name]) {
+    const p = POOLS[name];
+    const el = p.els[p.i++ % p.els.length];
+    el.currentTime = 0;
+    el.play().catch(() => {});
+  }
+}
 
 const ctx = document.getElementById('game').getContext('2d');
 
@@ -112,6 +147,7 @@ function launch() {
   if (state.mode === 'won' || state.mode === 'lost') { restart(); return; }
   if (state.mode === 'levelup') { nextLevel(); return; }
   if (state.mode !== 'ready') return;
+  audioCtx.resume(); // el navegador exige un gesto del usuario para activar el audio
   const side = Math.random() < 0.5 ? -1 : 1;
   const speed = BALL.speed + state.level * BALL.speedStep;
   state.ball.vx = side * speed * Math.sin(LAUNCH_ANGLE);
@@ -141,14 +177,15 @@ function update(dt) {
   const b = state.ball;
   b.x += b.vx * dt;
   b.y += b.vy * dt;
-  if (b.x < 0) { b.x = 0; b.vx = Math.abs(b.vx); }
-  else if (b.x > W - BALL.size) { b.x = W - BALL.size; b.vx = -Math.abs(b.vx); }
-  if (b.y < 0) { b.y = 0; b.vy = Math.abs(b.vy); }
+  if (b.x < 0) { b.x = 0; b.vx = Math.abs(b.vx); play('bounce'); }
+  else if (b.x > W - BALL.size) { b.x = W - BALL.size; b.vx = -Math.abs(b.vx); play('bounce'); }
+  if (b.y < 0) { b.y = 0; b.vy = Math.abs(b.vy); play('bounce'); }
 
   // Pala: rebote especular solo si la pelota baja.
   if (b.vy > 0 && overlaps(b.x, b.y, BALL.size, BALL.size, state.paddleX, PADDLE.y, PADDLE.w, PADDLE.h)) {
     b.y = PADDLE.y - BALL.size;
     b.vy = -Math.abs(b.vy);
+    play('bounce');
   }
 
   // Bloques: se rompe uno por golpe; se invierte el eje de menor penetración.
@@ -156,6 +193,7 @@ function update(dt) {
     if (!k.alive || !overlaps(b.x, b.y, BALL.size, BALL.size, k.x, k.y, BLOCK.w, BLOCK.h)) continue;
     k.alive = false;
     k.explode = 0;
+    play('break');
     const ox = Math.min(b.x + BALL.size - k.x, k.x + BLOCK.w - b.x);
     const oy = Math.min(b.y + BALL.size - k.y, k.y + BLOCK.h - b.y);
     if (ox < oy) {
