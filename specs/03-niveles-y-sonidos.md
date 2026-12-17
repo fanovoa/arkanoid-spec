@@ -1,6 +1,6 @@
 # SPEC 03 — Niveles y sonidos
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-12-17
 > **Objective:** Añadir 5 niveles con patrones fijos y velocidad de pelota creciente, y reproducir los sonidos de rebote y de rotura de bloque con silencio en la tecla M.

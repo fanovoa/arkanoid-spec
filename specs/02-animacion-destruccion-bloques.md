@@ -1,6 +1,6 @@
 # SPEC 02 — Animación de destrucción de bloques
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-15
 > **Objective:** Al romperse un bloque, reproducir su animación de explosión de 4 frames (150 ms) en lugar de desaparecer al instante.
