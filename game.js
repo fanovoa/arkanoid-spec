@@ -8,7 +8,7 @@ const BALL = { size: 16, speed: 400, speedStep: 25 };           // px/s; speed =
 const FONT = '"Courier New", Consolas, monospace';
 
 const state = {
-  mode: 'ready',        // 'ready' | 'playing' | 'won' | 'lost'
+  mode: 'ready',        // 'ready' | 'playing' | 'levelup' | 'won' | 'lost'
   level: 0,             // índice en LEVELS (0..4)
   lives: 3,
   paddleX: 0,          // borde izquierdo de la pala
@@ -61,16 +61,17 @@ function draw() {
   ctx.font = 'bold 18px ' + FONT;
   ctx.fillText('NIVEL ' + (state.level + 1) + '/' + LEVELS.length, W - 10, 18);
 
-  if (state.mode === 'won' || state.mode === 'lost') {
+  if (state.mode === 'won' || state.mode === 'lost' || state.mode === 'levelup') {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = 'bold 48px ' + FONT;
-    ctx.fillText(state.mode === 'won' ? '¡VICTORIA!' : 'GAME OVER', W / 2, H / 2 - 20);
+    const title = { won: '¡VICTORIA!', lost: 'GAME OVER', levelup: 'NIVEL SUPERADO' }[state.mode];
+    ctx.fillText(title, W / 2, H / 2 - 20);
     ctx.font = 'bold 20px ' + FONT;
-    ctx.fillText('Clic o Espacio para reiniciar', W / 2, H / 2 + 30);
+    ctx.fillText(state.mode === 'levelup' ? 'Clic o Espacio para continuar' : 'Clic o Espacio para reiniciar', W / 2, H / 2 + 30);
   }
 }
 
@@ -92,6 +93,15 @@ const LAUNCH_ANGLE = Math.PI / 6; // 30° desde la vertical
 
 function restart() {
   state.lives = 3;
+  state.level = 0;
+  initBlocks();
+  state.mode = 'ready';
+  stickBall();
+}
+
+// Pasa al siguiente nivel conservando las vidas.
+function nextLevel() {
+  state.level++;
   initBlocks();
   state.mode = 'ready';
   stickBall();
@@ -100,6 +110,7 @@ function restart() {
 // Clic o Espacio: lanza la pelota, o reinicia si hay un overlay.
 function launch() {
   if (state.mode === 'won' || state.mode === 'lost') { restart(); return; }
+  if (state.mode === 'levelup') { nextLevel(); return; }
   if (state.mode !== 'ready') return;
   const side = Math.random() < 0.5 ? -1 : 1;
   const speed = BALL.speed + state.level * BALL.speedStep;
@@ -154,7 +165,7 @@ function update(dt) {
       b.vy = -b.vy;
       b.y += b.y + BALL.size / 2 < k.y + BLOCK.h / 2 ? -oy : oy;
     }
-    if (!state.blocks.some((x) => x.alive)) state.mode = 'won';
+    if (!state.blocks.some((x) => x.alive)) state.mode = state.level < LEVELS.length - 1 ? 'levelup' : 'won';
     break;
   }
 
