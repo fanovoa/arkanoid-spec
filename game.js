@@ -1,7 +1,7 @@
 const W = 800, H = 600;                    // canvas, origen arriba-izquierda
 const COLOR_OF = { r: 'red', y: 'yellow', c: 'cyan', m: 'magenta', h: 'hotpink', g: 'green' };
-const BLOCK = { w: 76, h: 24, cellW: 80, cellH: 28, top: 60 }; // celda de 80 px, bloque centrado
-const PADDLE = { w: 128, h: 16, y: 560, speed: 600 };          // px/s
+const BLOCK = { w: 60, h: 24, cellW: 64, cellH: 28, top: 60, left: 80 }; // celda de 64 px; 80 px libres a cada lado
+const PADDLE = { w: 96, h: 16, y: 560, speed: 600 };          // px/s
 const BALL = { size: 16, speed: 400, speedStep: 25 };           // px/s; speed = nivel 1
 
 // ponytail: fuente monoespaciada del sistema; para pixel-font real, añadir "Press Start 2P" vía @font-face
@@ -60,7 +60,7 @@ function initBlocks() {
     for (let c = 0; c < rows[r].length; c++) {
       if (rows[r][c] === '.') continue;
       state.blocks.push({
-        x: c * BLOCK.cellW + (BLOCK.cellW - BLOCK.w) / 2,
+        x: BLOCK.left + c * BLOCK.cellW + (BLOCK.cellW - BLOCK.w) / 2,
         y: BLOCK.top + r * BLOCK.cellH + (BLOCK.cellH - BLOCK.h) / 2,
         color: COLOR_OF[rows[r][c]],
         alive: true,
