@@ -193,6 +193,31 @@ function nextLevel() {
   stickBall();
 }
 
+// Carga el nivel n (índice) conservando las vidas y cierra el menú de pausa.
+function loadLevel(n) {
+  state.level = n;
+  initBlocks();
+  state.mode = 'ready';
+  stickBall();
+  state.paused = false;
+}
+
+// Activa una opción del menú de pausa: 0 reanuda, 1..5 carga ese nivel.
+function chooseOption(i) {
+  if (i === 0) state.paused = false;
+  else loadLevel(i - 1);
+}
+
+// Navegación del menú: izquierda/derecha entre casillas (con vuelta), abajo/arriba entre Continuar y la fila.
+function pauseNav(code) {
+  const i = state.pauseIndex;
+  if (code === 'ArrowDown' && i === 0) state.pauseIndex = 1;
+  else if (code === 'ArrowUp' && i > 0) state.pauseIndex = 0;
+  else if (code === 'ArrowRight' && i > 0) state.pauseIndex = i % 5 + 1;
+  else if (code === 'ArrowLeft' && i > 0) state.pauseIndex = (i + 3) % 5 + 1;
+  else if (code === 'Enter') chooseOption(i);
+}
+
 // Clic o Espacio: lanza la pelota, o reinicia si hay un overlay.
 function launch() {
   if (state.mode === 'won' || state.mode === 'lost') { restart(); return; }
@@ -210,6 +235,7 @@ canvas.addEventListener('click', launch);
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) launch(); }
+  if (state.paused && !e.repeat) pauseNav(e.code);
   if (e.code === 'KeyM' && !e.repeat) state.muted = !state.muted;
   if (e.code === 'KeyP' && !e.repeat && (state.paused || state.mode === 'ready' || state.mode === 'playing')) {
     state.paused = !state.paused;
