@@ -168,7 +168,24 @@ function clampPaddle() {
   state.paddleX = Math.max(0, Math.min(W - PADDLE.w, state.paddleX));
 }
 
+// Opción del menú de pausa bajo el cursor (0..5), o -1 si no hay ninguna.
+function pauseHit(e) {
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (W / rect.width);
+  const my = (e.clientY - rect.top) * (H / rect.height);
+  for (let i = 0; i <= 5; i++) {
+    const r = pauseRect(i);
+    if (mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) return i;
+  }
+  return -1;
+}
+
 canvas.addEventListener('mousemove', (e) => {
+  if (state.paused) {
+    const i = pauseHit(e);
+    if (i >= 0) state.pauseIndex = i;
+    return;
+  }
   const rect = canvas.getBoundingClientRect();
   const mx = (e.clientX - rect.left) * (W / rect.width);
   state.paddleX = mx - PADDLE.w / 2;
@@ -220,6 +237,7 @@ function pauseNav(code) {
 
 // Clic o Espacio: lanza la pelota, o reinicia si hay un overlay.
 function launch() {
+  if (state.paused) return;
   if (state.mode === 'won' || state.mode === 'lost') { restart(); return; }
   if (state.mode === 'levelup') { nextLevel(); return; }
   if (state.mode !== 'ready') return;
@@ -231,7 +249,14 @@ function launch() {
   state.mode = 'playing';
 }
 
-canvas.addEventListener('click', launch);
+canvas.addEventListener('click', (e) => {
+  if (state.paused) {
+    const i = pauseHit(e);
+    if (i >= 0) chooseOption(i);   // un clic fuera de las opciones no hace nada
+    return;
+  }
+  launch();
+});
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) launch(); }
