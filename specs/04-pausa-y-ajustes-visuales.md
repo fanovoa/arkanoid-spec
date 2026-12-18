@@ -1,6 +1,6 @@
 # SPEC 04 — Pausa con selector de nivel y ajustes visuales
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 02, SPEC 03
 > **Date:** 2026-12-17
 > **Objective:** Poder pausar con la tecla P y elegir nivel desde el menú de pausa, con los bloques centrados dejando pasillo lateral y una pala más estrecha.
