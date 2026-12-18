@@ -11,6 +11,8 @@ const state = {
   mode: 'ready',        // 'ready' | 'playing' | 'levelup' | 'won' | 'lost'
   level: 0,             // índice en LEVELS (0..4)
   muted: false,         // se alterna con la tecla M; no se persiste
+  paused: false,        // menú de pausa abierto; mode no cambia
+  pauseIndex: 0,        // opción resaltada: 0 = Continuar, 1..5 = Nivel 1..5
   lives: 3,
   paddleX: 0,          // borde izquierdo de la pala
   ball: { x: 0, y: 0, vx: 0, vy: 0 },
@@ -161,10 +163,15 @@ window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) launch(); }
   if (e.code === 'KeyM' && !e.repeat) state.muted = !state.muted;
+  if (e.code === 'KeyP' && !e.repeat && (state.paused || state.mode === 'ready' || state.mode === 'playing')) {
+    state.paused = !state.paused;
+    state.pauseIndex = 0;
+  }
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
 function update(dt) {
+  if (state.paused) return;
   for (const k of state.blocks) {
     if (k.explode === null) continue;
     k.explode += dt * 1000;
