@@ -11,8 +11,9 @@
 
 - La tecla P pausa el juego en los modos `ready` y `playing`, y lo reanuda si ya está en pausa.
 - Mientras está en pausa, el juego se congela: ni la pelota, ni la pala, ni las explosiones, ni el teclado de la pala avanzan.
-- El menú de pausa se dibuja sobre el canvas con el título `PAUSA` y 6 opciones: `Continuar` y `Nivel 1` a `Nivel 5`.
-- Navegación con flechas arriba/abajo y Enter, o con el ratón (pasar sobre una opción la resalta y un clic la activa). P reanuda también desde el menú.
+- El menú de pausa se dibuja sobre el canvas con el título `PAUSA` y 6 opciones: un botón `Continuar` arriba y, debajo, 5 casillas de nivel en una fila horizontal (`1` a `5`, con el nombre del nivel).
+- Diseño retro: fuente monoespaciada en negrita, bordes rectos de 4 px sin redondeo, título con sombra desplazada, una casilla por color de bloque y la opción resaltada rellena con su color (texto negro).
+- Navegación con flechas y Enter, o con el ratón (pasar sobre una opción la resalta y un clic la activa). Izquierda/derecha mueven entre casillas de nivel (con vuelta al extremo), abajo desde `Continuar` baja a la casilla 1 y arriba desde una casilla sube a `Continuar`. P reanuda también desde el menú.
 - Elegir `Continuar` reanuda el juego donde estaba.
 - Elegir `Nivel n` carga ese nivel con bloques nuevos, conserva las vidas actuales, deja la pelota pegada a la pala en `ready` y cierra el menú. Los 5 niveles están disponibles siempre. Si se elige el nivel en el que ya se estaba, se reinicia.
 - Cuadrícula de bloques centrada: celda de 64 px de ancho (antes 80), bloque de 60×24 px (antes 76×24), con 80 px libres a cada lado para que pase la pelota.
@@ -52,15 +53,15 @@ Convenciones:
 
 - `paused` es un flag aparte de `mode`: así se reanuda exactamente en el modo en que se pausó (`ready` o `playing`) sin guardar nada más.
 - Posición X de un bloque: `BLOCK.left + c * BLOCK.cellW + (BLOCK.cellW - BLOCK.w) / 2`. La cuadrícula ocupa de x = 80 a x = 720.
-- Opciones del menú: filas de 36 px de alto, centradas en X, con la primera en y = 200. El mismo cálculo sirve para dibujar y para detectar el clic.
+- Opciones del menú, en `game.js`: `PAUSE_MENU = { contY: 190, contW: 280, contH: 44, tilesY: 290, tileW: 96, tileH: 96, gap: 16 }` y `PAUSE_COLORS` (5 colores, uno por nivel). `pauseRect(i)` devuelve `{x, y, w, h}` de la opción `i` (0 = botón `Continuar`, 1..5 = casilla). Las 5 casillas miden 544 px en total y quedan centradas. La misma función sirve para dibujar y para detectar el clic.
 - `assets/spritesheet.js`, `levels.js` y los mp3 no se modifican.
 
 ## Plan de implementación
 
 1. Ajustes visuales: añadir `left: 80` a `BLOCK`, poner `cellW: 64` y `w: 60`, usar `BLOCK.left` en la posición X de `initBlocks()`, y poner `PADDLE.w = 96`. Prueba: la cuadrícula queda centrada con 80 px libres a cada lado, la pala es más corta y la pelota sigue pegándose al centro de la pala.
 2. Añadir `state.paused` y `state.pauseIndex`. En `keydown`, P alterna `paused` solo si `mode` es `ready` o `playing` (o si ya está en pausa), poniendo `pauseIndex = 0` al abrir. En `update(dt)`, `return` al inicio si `paused`. Prueba: P congela la pelota, las explosiones y la pala; P otra vez continúa igual.
-3. Dibujar el menú en `draw()` tras el juego: capa `rgba(0,0,0,0.7)`, título `PAUSA` y las 6 opciones, con `> ` delante de la resaltada. Prueba: al pulsar P se ve el menú con `Continuar` resaltado y el juego detenido debajo.
-4. Navegación por teclado: con `paused`, ArrowUp/ArrowDown mueven `pauseIndex` (con vuelta al extremo) y Enter activa la opción. Añadir `chooseOption(i)`: 0 reanuda; 1..5 llama a `loadLevel(i - 1)`, que pone `state.level`, `initBlocks()`, `mode = 'ready'`, `stickBall()` y `paused = false`. Con `paused`, las flechas no mueven la pala. Prueba: elegir `Nivel 3` carga la pirámide con las mismas vidas y la pelota pegada.
+3. Dibujar el menú en `draw()` tras el juego: capa `rgba(0,0,0,0.7)`, título `PAUSA` y las 6 opciones con el diseño retro (botón `Continuar` y fila horizontal de 5 casillas, la resaltada rellena), usando `pauseRect(i)`. Prueba: al pulsar P se ve el menú con `Continuar` resaltado y el juego detenido debajo.
+4. Navegación por teclado: con `paused`, ArrowLeft/ArrowRight mueven `pauseIndex` entre las casillas 1..5 con vuelta al extremo, ArrowDown desde `Continuar` pasa a la casilla 1, ArrowUp desde una casilla pasa a `Continuar`, y Enter activa la opción. Añadir `chooseOption(i)`: 0 reanuda; 1..5 llama a `loadLevel(i - 1)`, que pone `state.level`, `initBlocks()`, `mode = 'ready'`, `stickBall()` y `paused = false`. Con `paused`, las flechas no mueven la pala. Prueba: elegir `Nivel 3` carga la pirámide con las mismas vidas y la pelota pegada.
 5. Ratón: con `paused`, `mousemove` resalta la opción bajo el cursor sin mover la pala, y `click` llama a `chooseOption` con la opción clicada (un clic fuera de las opciones no hace nada). `launch()` ignora el clic si `paused`. Prueba: clicar `Nivel 5` carga el nivel 5 a 500 px/s al lanzar, y el clic no lanza la pelota.
 
 ## Criterios de aceptación
@@ -76,7 +77,8 @@ Convenciones:
 - [ ] Pulsar P otra vez, o elegir `Continuar`, reanuda con la pelota en la misma posición y velocidad.
 - [ ] Pulsar P en `ready` abre el menú; al reanudar, la pelota sigue pegada a la pala.
 - [ ] P no hace nada con los overlays `NIVEL SUPERADO`, `¡VICTORIA!` o `GAME OVER`.
-- [ ] Flechas arriba/abajo mueven la opción resaltada y dan la vuelta en los extremos; Enter la activa.
+- [ ] Las 5 casillas de nivel están en una fila horizontal, centradas, bajo el botón `Continuar`, con borde recto y la opción resaltada rellena.
+- [ ] Izquierda/derecha mueven entre casillas y dan la vuelta en los extremos; abajo desde `Continuar` va a la casilla 1, arriba desde una casilla va a `Continuar`; Enter activa la opción.
 - [ ] Pasar el ratón sobre una opción la resalta y un clic la activa.
 - [ ] Elegir `Nivel n` carga el patrón de ese nivel con todos sus bloques intactos, mantiene las vidas, cierra el menú y deja la pelota en `ready`.
 - [ ] Elegir el nivel actual lo reinicia con todos sus bloques.
@@ -93,6 +95,7 @@ Convenciones:
 - **Sí:** bloque de 60×24 px (hueco de 4 px, igual que el 76 de la celda de 80). El sprite se escala de 32×16 a 60×24, como ya se escalaba a 76×24.
 - **Sí:** `BLOCK.top` se queda en 60 px. Decisión del usuario, aunque pidió "espacio en la parte superior": entre el HUD (hasta y ≈ 36) y la primera fila (y = 62) quedan unos 26 px, y el techo sigue siendo el rebote. Si no basta, se sube `BLOCK.top` en otra spec.
 - **Sí:** pala de 96 px. Decisión del usuario (reducción del 25%). **No:** 80 px, que haría el juego mucho más difícil.
+- **Sí:** niveles en una fila horizontal con estilo retro (casillas cuadradas, bordes rectos, colores de los bloques). Petición del usuario durante la implementación del paso 3. Sustituye a la lista vertical con `> ` de la versión inicial de esta spec; la navegación pasa a ser bidimensional (izquierda/derecha entre casillas, arriba/abajo entre `Continuar` y la fila).
 - **Sí:** menú con teclado y ratón. Decisión del usuario. Enter/flechas son coherentes con el control por teclado y el clic con el resto del juego.
 - **Sí:** elegir nivel conserva las vidas. Decisión del usuario; **No:** reiniciar a 3 vidas, que haría de la pausa un atajo de "partida nueva".
 - **Sí:** todos los niveles elegibles desde el inicio. Interpretación de Claude: el usuario no pidió bloqueo de niveles y no hay progreso guardado.

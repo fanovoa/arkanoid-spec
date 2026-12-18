@@ -7,6 +7,17 @@ const BALL = { size: 16, speed: 400, speedStep: 25 };           // px/s; speed =
 // ponytail: fuente monoespaciada del sistema; para pixel-font real, añadir "Press Start 2P" vía @font-face
 const FONT = '"Courier New", Consolas, monospace';
 
+// Menú de pausa retro: botón `Continuar` arriba y 5 casillas de nivel en horizontal debajo.
+// pauseRect(i) da el rectángulo de la opción i (0 = Continuar, 1..5 = nivel); sirve para dibujar y para el clic.
+const PAUSE_MENU = { contY: 190, contW: 280, contH: 44, tilesY: 290, tileW: 96, tileH: 96, gap: 16 };
+const PAUSE_COLORS = ['#ff3b3b', '#ffee00', '#00eaff', '#ff00ff', '#ff69b4']; // un color por nivel
+function pauseRect(i) {
+  const m = PAUSE_MENU;
+  if (i === 0) return { x: (W - m.contW) / 2, y: m.contY, w: m.contW, h: m.contH };
+  const total = 5 * m.tileW + 4 * m.gap;
+  return { x: (W - total) / 2 + (i - 1) * (m.tileW + m.gap), y: m.tilesY, w: m.tileW, h: m.tileH };
+}
+
 const state = {
   mode: 'ready',        // 'ready' | 'playing' | 'levelup' | 'won' | 'lost'
   level: 0,             // índice en LEVELS (0..4)
@@ -110,6 +121,43 @@ function draw() {
     ctx.fillText(title, W / 2, H / 2 - 20);
     ctx.font = 'bold 20px ' + FONT;
     ctx.fillText(state.mode === 'levelup' ? 'Clic o Espacio para continuar' : 'Clic o Espacio para reiniciar', W / 2, H / 2 + 30);
+  }
+
+  if (state.paused) {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 56px ' + FONT;
+    ctx.fillStyle = '#ff00ff';            // sombra desplazada, estilo arcade
+    ctx.fillText('PAUSA', W / 2 + 4, 124);
+    ctx.fillStyle = '#00eaff';
+    ctx.fillText('PAUSA', W / 2, 120);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px ' + FONT;
+    ctx.fillText('ELIGE NIVEL', W / 2, PAUSE_MENU.tilesY - 22);
+
+    for (let i = 0; i <= 5; i++) {
+      const r = pauseRect(i);
+      const color = i === 0 ? '#fff' : PAUSE_COLORS[i - 1];
+      const sel = i === state.pauseIndex;
+      ctx.fillStyle = sel ? color : '#000';
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.strokeStyle = color;               // borde de 4 px sin redondeo
+      ctx.lineWidth = 4;
+      ctx.strokeRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4);
+      ctx.fillStyle = sel ? '#000' : color;
+      if (i === 0) {
+        ctx.font = 'bold 22px ' + FONT;
+        ctx.fillText('CONTINUAR', r.x + r.w / 2, r.y + r.h / 2);
+      } else {
+        ctx.font = 'bold 44px ' + FONT;
+        ctx.fillText(String(i), r.x + r.w / 2, r.y + 40);
+        ctx.font = 'bold 13px ' + FONT;
+        ctx.fillText(LEVELS[i - 1].name.toUpperCase(), r.x + r.w / 2, r.y + r.h - 18);
+      }
+    }
   }
 }
 
