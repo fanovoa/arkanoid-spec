@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado del proyecto
 
-Juego de Arkanoid en HTML, CSS y JavaScript puro, **cero dependencias** (sin npm, bundler ni framework). Según el README, el juego todavía no está implementado: hoy solo existen los assets y el módulo de sprites. No hay `index.html`, build, lint ni tests; para probarlo se abre el HTML en el navegador (o un servidor estático, necesario si se carga el PNG desde `file://` y se lee el canvas).
+Juego de Arkanoid en HTML, CSS y JavaScript puro, **cero dependencias** (sin npm, bundler ni framework). El juego está implementado (ver README y `specs/`). No hay build, lint ni tests; para probarlo se abre `index.html` en el navegador (o un servidor estático, necesario si se carga el PNG desde `file://` y se lee el canvas).
 
 ## Arquitectura
 
